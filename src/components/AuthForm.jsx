@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export default function AuthForm() {
@@ -6,6 +7,7 @@ export default function AuthForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (user) {
@@ -31,11 +33,15 @@ export default function AuthForm() {
 
     setErrorMsg("");
     login(name.trim(), email.trim());
+
+    // Tras login, llevar al usuario al home (o a donde quieras)
+    navigate("/");
   };
 
   const handleLogout = () => {
     logout();
     setErrorMsg("");
+    navigate("/");
   };
 
   return (

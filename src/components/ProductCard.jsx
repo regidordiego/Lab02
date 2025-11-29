@@ -1,6 +1,29 @@
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+
 export default function ProductCard({ product, onAddToCart, onBuyNow }) {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+
+  const handleCardClick = () => {
+    navigate(`/product/${product.id}`);
+  };
+
+  const handleAddToCart = (event) => {
+    event.stopPropagation(); // que no active el click del card
+    if (!user) return; // por seguridad, aunque ya ocultamos los botones
+    if (onAddToCart) onAddToCart(product);
+  };
+
+  const handleBuyNow = (event) => {
+    event.stopPropagation();
+    if (!user) return;
+    if (onBuyNow) onBuyNow(product);
+  };
+
   return (
     <article
+      onClick={handleCardClick}
       style={{
         borderRadius: "0.75rem",
         border: "1px solid #e5e7eb",
@@ -8,9 +31,18 @@ export default function ProductCard({ product, onAddToCart, onBuyNow }) {
         padding: "0.75rem",
         display: "flex",
         flexDirection: "column",
+        cursor: "pointer",
       }}
     >
-      <div style={{ height: 180, display: "flex", justifyContent: "center" }}>
+      <div
+        style={{
+          height: 180,
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          marginBottom: "0.5rem",
+        }}
+      >
         <img
           src={product.image}
           alt={product.title}
@@ -18,7 +50,7 @@ export default function ProductCard({ product, onAddToCart, onBuyNow }) {
         />
       </div>
 
-      <h3 style={{ fontSize: "1rem", margin: "0.75rem 0 0.25rem" }}>
+      <h3 style={{ fontSize: "1rem", margin: "0.5rem 0 0.25rem" }}>
         {product.title}
       </h3>
 
@@ -26,14 +58,14 @@ export default function ProductCard({ product, onAddToCart, onBuyNow }) {
         style={{
           fontSize: "0.85rem",
           color: "#4b5563",
-          marginBottom: "0.25rem",
+          marginBottom: "0.35rem",
         }}
       >
         {product.description}
       </p>
 
       <p style={{ fontSize: "0.8rem", marginBottom: "0.25rem" }}>
-        Rating: {product.rating.rate} ({product.rating.count} reviews)
+        Rating: {product.rating.rate} ({product.rating.count} reseñas)
       </p>
 
       <p
@@ -47,41 +79,57 @@ export default function ProductCard({ product, onAddToCart, onBuyNow }) {
         ${product.price.toFixed(2)}
       </p>
 
-      <button
-        onClick={() => onAddToCart(product)}
-        style={{
-          marginTop: "auto",
-          width: "100%",
-          borderRadius: "0.25rem",
-          border: "none",
-          padding: "0.5rem 0.75rem",
-          background: "#0066ff",
-          color: "white",
-          fontWeight: 600,
-          cursor: "pointer",
-        }}
-      >
-        Agregar al carrito
-      </button>
+      {user ? (
+        <>
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            style={{
+              marginTop: "auto",
+              width: "100%",
+              borderRadius: "0.25rem",
+              border: "none",
+              padding: "0.5rem 0.75rem",
+              background: "#0066ff",
+              color: "white",
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
+            Agregar al carrito
+          </button>
 
-      {/* Si quieres “Comprar ahora” como en tu versión anterior: */}
-      {onBuyNow && (
-        <button
-          onClick={() => onBuyNow(product)}
+          {onBuyNow && (
+            <button
+              type="button"
+              onClick={handleBuyNow}
+              style={{
+                marginTop: "0.4rem",
+                width: "100%",
+                borderRadius: "0.25rem",
+                border: "1px solid #0066ff",
+                padding: "0.45rem 0.75rem",
+                background: "white",
+                color: "#0066ff",
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              Comprar ahora
+            </button>
+          )}
+        </>
+      ) : (
+        <p
           style={{
-            marginTop: "0.4rem",
-            width: "100%",
-            borderRadius: "0.25rem",
-            border: "1px solid #0066ff",
-            padding: "0.45rem 0.75rem",
-            background: "white",
-            color: "#0066ff",
-            fontWeight: 600,
-            cursor: "pointer",
+            marginTop: "auto",
+            fontSize: "0.8rem",
+            color: "#6b7280",
+            fontStyle: "italic",
           }}
         >
-          Comprar ahora
-        </button>
+          Inicia sesión para añadir productos al carrito.
+        </p>
       )}
     </article>
   );

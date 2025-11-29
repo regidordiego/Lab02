@@ -3,6 +3,12 @@ import { useCart } from "../context/CartContext";
 export default function Cart() {
   const { cart, removeFromCart, clearCart, totalPrice } = useCart();
 
+  const handleCheckout = () => {
+    if (!cart.length) return;
+    alert("Serás redirigido a la pasarela de pago.");
+    clearCart();
+  };
+
   return (
     <section>
       <h2 style={{ marginBottom: "1.5rem" }}>Carrito de Compras</h2>
@@ -57,12 +63,14 @@ export default function Cart() {
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => removeFromCart(item.id)}
                   style={{
                     border: "none",
                     background: "transparent",
                     color: "#ef4444",
                     cursor: "pointer",
+                    fontSize: "0.85rem",
                     fontWeight: 600,
                   }}
                 >
@@ -78,9 +86,11 @@ export default function Cart() {
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
+              gap: "1rem",
             }}
           >
             <button
+              type="button"
               onClick={clearCart}
               style={{
                 borderRadius: "0.5rem",
@@ -88,18 +98,38 @@ export default function Cart() {
                 padding: "0.4rem 0.8rem",
                 background: "white",
                 cursor: "pointer",
+                fontSize: "0.85rem",
               }}
             >
               Vaciar cesta
             </button>
 
-            <div
-              style={{
-                fontWeight: 700,
-                fontSize: "1.1rem",
-              }}
-            >
-              Total a pagar: ${totalPrice}
+            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+              <div
+                style={{
+                  fontWeight: 700,
+                  fontSize: "1.1rem",
+                }}
+              >
+                Total a pagar: ${totalPrice}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleCheckout}
+                style={{
+                  borderRadius: "0.5rem",
+                  border: "none",
+                  padding: "0.45rem 0.9rem",
+                  background: "#16a34a",
+                  color: "white",
+                  cursor: "pointer",
+                  fontSize: "0.9rem",
+                  fontWeight: 600,
+                }}
+              >
+                Finalizar compra
+              </button>
             </div>
           </div>
         </>
